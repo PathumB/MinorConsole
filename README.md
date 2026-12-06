@@ -97,4 +97,4 @@ More catches (an `$this->authorize()` that doesn't exist in Laravel 12's base co
 
 ## Further reading
 
-[CODE_REVIEW.md](CODE_REVIEW.md) · [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) · [docs/AI_LOG.md](docs/AI_LOG.md) · [docs/INTERVIEW_QA.md](docs/INTERVIEW_QA.md)
+[CODE_REVIEW.md](CODE_REVIEW.md) · [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) · [docs/AI_LOG.md](docs/AI_LOG.md)

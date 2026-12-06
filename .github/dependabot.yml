@@ -6,6 +6,11 @@ updates:
   - package-ecosystem: npm
     directory: /
     schedule: { interval: weekly }
+    ignore:
+      # react and react-dom must move together; bump them by hand
+      - dependency-name: react
+        update-types: ["version-update:semver-major"]
+      - dependency-name: react-dom
   - package-ecosystem: github-actions
     directory: /
     schedule: { interval: monthly }
