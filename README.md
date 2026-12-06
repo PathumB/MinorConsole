@@ -44,6 +44,14 @@ MySQL instead of SQLite: `docker compose up -d`, then set `DB_CONNECTION=mysql` 
 
 **Tests:** `php artisan test` (Pest, 82 tests, in-memory SQLite by default). CI also runs `composer audit` and `npm audit`.
 
+## Quick check for reviewers (5 minutes)
+
+1. Log in as `alice@example.com` / `password`. Under **Account**, enable 2FA, scan the QR code with any authenticator app (Google Authenticator, Authy, 1Password) and confirm with the 6-digit code. Save the recovery codes. Log out and in again: the code is now required.
+2. Open one of Alice's miners and change the pool URL. Try `http://x` (rejected), then `stratum+tcp://pool.example.com:3333` (accepted after password re-confirmation). The change appears in the audit history with user, time, old/new value and IP.
+3. Log in as `bob@example.com` and open Alice's miner URL directly (e.g. `/miners/1`): **403**. Posting to its pool route is also **403**.
+4. Upload a text/PHP file renamed to `.jpg` as an avatar: it is rejected. A real image is re-encoded to a 400x400 JPEG and stored outside `public/`.
+5. `php artisan test` runs all of the above automatically.
+
 ## Where each requirement lives
 
 | Task item | Implementation | Proof |
