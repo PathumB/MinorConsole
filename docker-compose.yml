@@ -1,0 +1,14 @@
+# Optional: MySQL for local development (production target).
+# Then set in .env:  DB_CONNECTION=mysql DB_HOST=127.0.0.1 DB_PORT=3306 DB_DATABASE=miners DB_USERNAME=miners DB_PASSWORD=secret
+services:
+  mysql:
+    image: mysql:8.4
+    ports: ["3306:3306"]
+    environment:
+      MYSQL_DATABASE: miners
+      MYSQL_USER: miners
+      MYSQL_PASSWORD: secret
+      MYSQL_ROOT_PASSWORD: root-secret
+    volumes: [mysql-data:/var/lib/mysql]
+volumes:
+  mysql-data:

@@ -1,0 +1,12 @@
+# AI log: things the AI got wrong (real entries only)
+
+Tool: Claude Code (Claude Sonnet) used for scaffolding, tests and docs; every change reviewed and gated by the test suite.
+
+| # | What the AI did wrong | How it was caught | Fix |
+|---|---|---|---|
+| 1 | The planning step proposed **Breeze + Fortify** together for 2FA. Fortify owns the auth routes (Jetstream's model), so it conflicts with Breeze's controllers. | Caught while reviewing the plan against Breeze's actual scaffolding, before writing code. | Implemented TOTP directly on `pragmarx/google2fa` (Fortify's own engine). |
+| 2 | Plan suggested `bacon/qr-code` for the QR. `composer require` failed ("could not find a matching version") on this PHP/Composer combo. | Failing install command. | Render the QR in the browser with `qrcode.react` from the `otpauth://` URI. |
+| 3 | First `TwoFactorService::verifyTotp()` used `Google2FA::verifyKeyNewer()` for replay protection. When there is no previous timestamp it returns plain `true` (not a time-step), so the stored counter became `1` and **a TOTP code could be replayed**. The code looked correct on read-through. | The replay test (`does not accept the same TOTP code twice`) failed: "Failed asserting that true is false". | Compute and compare time-steps explicitly (`oathTotp` for steps -1/0/+1, accept only `> last_timestep`). |
+| 4 | Controller used `$this->authorize('view', $miner)`. Laravel 11/12's base `Controller` no longer includes the `AuthorizesRequests` trait, so the call is undefined → HTTP 500 instead of 403. | Feature test "does not let a user view another user's miner" returned 500 instead of 403. | Use `Gate::authorize('view', $miner)`. |
+| 5 | Wrote a "trailing newline must be rejected" feature test. It failed because Laravel's `TrimStrings` middleware trims input before validation, so a newline never reaches the rule. | Failing test; reading the middleware stack. | Kept the strict rule, tested it directly in a unit test (`StratumPoolUrlTest`) and dropped the misleading feature case. |
+| 6 | While taking README screenshots with a headless browser, the AI's first script waited for a full page `load` after Inertia (single-page) navigations, which never fires, and a stale `public/hot` file from `npm run dev` made the pages load from a dev server. | Script timeout; the browser console showed `[vite] connecting...` on a production build. | Wait on `commit`/DOM text instead, delete the stale `public/hot`, rebuild, re-shoot. |

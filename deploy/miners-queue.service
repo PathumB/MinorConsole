@@ -1,0 +1,13 @@
+# /etc/systemd/system/miners-queue.service
+[Unit]
+Description=Miners queue worker
+After=network.target
+
+[Service]
+User=www-data
+WorkingDirectory=/var/www/miners
+ExecStart=/usr/bin/php artisan queue:work --sleep=3 --tries=3 --max-time=3600
+Restart=always
+
+[Install]
+WantedBy=multi-user.target

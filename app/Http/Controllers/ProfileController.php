@@ -1,0 +1,76 @@
+<?php
+
+namespace App\Http\Controllers;
+
+use App\Http\Requests\ProfileUpdateRequest;
+use App\Services\TwoFactorService;
+use Illuminate\Contracts\Auth\MustVerifyEmail;
+use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Redirect;
+use Inertia\Inertia;
+use Inertia\Response;
+
+class ProfileController extends Controller
+{
+    /**
+     * Display the user's profile form.
+     */
+    public function edit(Request $request, TwoFactorService $twoFactor): Response
+    {
+        $user = $request->user();
+        $pending = $user->two_factor_secret !== null && ! $user->hasTwoFactorEnabled();
+
+        return Inertia::render('Profile/Edit', [
+            'twoFactor' => [
+                'enabled' => $user->hasTwoFactorEnabled(),
+                'pending' => $pending,
+                // The secret is exposed only while the user is setting 2FA up.
+                'otpauthUri' => $pending ? $twoFactor->otpauthUri($user, $user->two_factor_secret) : null,
+                'secret' => $pending ? $user->two_factor_secret : null,
+                'recoveryCodes' => session('recovery_codes'),
+            ],
+            'avatarVersion' => $user->avatar_path ? $user->updated_at?->timestamp : null,
+            'mustVerifyEmail' => $request->user() instanceof MustVerifyEmail,
+            'status' => session('status'),
+        ]);
+    }
+
+    /**
+     * Update the user's profile information.
+     */
+    public function update(ProfileUpdateRequest $request): RedirectResponse
+    {
+        $request->user()->fill($request->validated());
+
+        if ($request->user()->isDirty('email')) {
+            $request->user()->email_verified_at = null;
+        }
+
+        $request->user()->save();
+
+        return Redirect::route('profile.edit');
+    }
+
+    /**
+     * Delete the user's account.
+     */
+    public function destroy(Request $request): RedirectResponse
+    {
+        $request->validate([
+            'password' => ['required', 'current_password'],
+        ]);
+
+        $user = $request->user();
+
+        Auth::logout();
+
+        $user->delete();
+
+        $request->session()->invalidate();
+        $request->session()->regenerateToken();
+
+        return Redirect::to('/');
+    }
+}
