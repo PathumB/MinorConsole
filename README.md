@@ -2,7 +2,7 @@
 
 A small Laravel 12 + React (Inertia) app where a logged-in user manages mining machines, built for the MM International practical task.
 
-[![CI](../../actions/workflows/ci.yml/badge.svg)](../../actions/workflows/ci.yml)
+[![CI](https://github.com/PathumB/MinorConsole/actions/workflows/ci.yml/badge.svg)](https://github.com/PathumB/MinorConsole/actions/workflows/ci.yml)
 
 **Stack:** PHP 8.2+, Laravel 12, Breeze (React/Inertia/Tailwind), Pest, Sanctum (mobile API). SQLite by default, MySQL via `docker-compose.yml` (the full test suite passes on both).
 
